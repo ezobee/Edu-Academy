@@ -1,0 +1,6 @@
+{
+  "name": "Edu Academy",
+  "description": "A comprehensive nursery, primary, and secondary school portal for Edu Academy featuring administrative controls, pupil report sheets, class routine schedules, and optional Supabase sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
