@@ -126,7 +126,7 @@ export default function StudentPortal({ user, onLogout }: StudentPortalProps) {
     <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col md:flex-row font-sans">
       
       {/* Mobile Sticky Nav with Hamburger Button */}
-      <div className="md:hidden bg-slate-900 text-white px-5 py-4 border-b border-slate-950 flex justify-between items-center sticky top-0 z-50 shadow-md">
+      <div className="md:hidden bg-slate-900 text-white px-5 py-4 border-b border-slate-950 flex justify-between items-center sticky top-0 z-50 shadow-md print:hidden">
         <div className="flex items-center space-x-2.5">
           <div className="bg-amber-400 text-slate-950 p-2 rounded-xl border border-amber-300 shadow">
             <GraduationCap size={16} />
@@ -145,7 +145,7 @@ export default function StudentPortal({ user, onLogout }: StudentPortalProps) {
       </div>
 
       {/* Sidebar Section */}
-      <aside className={`w-full md:w-64 bg-slate-900 text-slate-100 flex-shrink-0 flex flex-col justify-between border-r border-slate-950 shadow-xl transition-all ${
+      <aside className={`w-full md:w-64 bg-slate-900 text-slate-100 flex-shrink-0 flex flex-col justify-between border-r border-slate-950 shadow-xl transition-all print:hidden ${
         mobileMenuOpen ? 'block' : 'hidden md:flex'
       }`}>
         <div className="p-6 space-y-6">
@@ -244,7 +244,7 @@ export default function StudentPortal({ user, onLogout }: StudentPortalProps) {
       </aside>
 
       {/* Main Panel Area */}
-      <main className="flex-1 p-6 md:p-8 overflow-y-auto max-w-7xl">
+      <main className="flex-1 p-6 md:p-8 overflow-y-auto max-w-7xl print:hidden animate-fade-in">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-200 pb-4 mb-8">
           <div>
             <h3 className="text-xl font-bold text-slate-950 tracking-tight">
@@ -598,6 +598,71 @@ export default function StudentPortal({ user, onLogout }: StudentPortalProps) {
                       }
                     </div>
                   )}
+
+                  {/* Payment Submissions & Receipt Archive */}
+                  <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm p-6 space-y-4">
+                    <div>
+                      <h4 className="font-extrabold text-slate-900 text-sm flex items-center">
+                        <FileText size={16} className="text-emerald-850 text-emerald-800 mr-2" />
+                        My Payment History & Receipt Archive
+                      </h4>
+                      <p className="text-[11px] text-slate-500 mt-0.5">Below is a list of all your payment documents submitted for verification. Approved payments have downloadable receipts.</p>
+                    </div>
+
+                    {submittedReceipts.length === 0 ? (
+                      <p className="text-center py-6 text-slate-400 text-xs italic bg-slate-50 rounded-xl border border-dashed border-slate-250">
+                        You have not submitted any bank receipts yet.
+                      </p>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left text-xs text-slate-600 border-collapse">
+                          <thead>
+                            <tr className="border-b border-slate-200 text-slate-450 text-slate-400 text-[10px] font-semibold uppercase tracking-wider font-mono">
+                              <th className="pb-2.5">Date</th>
+                              <th className="pb-2.5">Particulars</th>
+                              <th className="pb-2.5">Reference No</th>
+                              <th className="pb-2.5 text-right">Amount Paid</th>
+                              <th className="pb-2.5 text-center">Status</th>
+                              <th className="pb-2.5 text-right">Action</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100 font-sans">
+                            {submittedReceipts.map((sub) => (
+                              <tr key={sub.id} className="hover:bg-slate-50/50">
+                                <td className="py-3 font-mono text-[10px]">{sub.payment_date}</td>
+                                <td className="py-3 font-medium text-slate-950">{sub.payment_item_title}</td>
+                                <td className="py-3 font-mono text-[10px] uppercase">{sub.reference_no}</td>
+                                <td className="py-3 text-right font-mono font-bold text-slate-900">₦{sub.amount_paid.toLocaleString()}</td>
+                                <td className="py-3 text-center">
+                                  <span className={`px-2 py-0.5 rounded text-[9px] uppercase font-bold border inline-block ${
+                                    sub.status === 'verified' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' :
+                                    sub.status === 'rejected' ? 'bg-red-50 border-red-250 text-red-800' :
+                                    'bg-amber-50 border-amber-250 text-amber-805 text-amber-800 animate-pulse'
+                                  }`}>
+                                    {sub.status}
+                                  </span>
+                                </td>
+                                <td className="py-3 text-right">
+                                  {sub.status === 'verified' ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => setViewingReceipt(sub)}
+                                      className="py-1 px-2.5 bg-emerald-800 hover:bg-emerald-900 text-white rounded font-bold text-[10px] font-mono inline-flex items-center space-x-1.5 cursor-pointer transition shadow-sm hover:shadow"
+                                    >
+                                      <Download size={10} />
+                                      <span>Download</span>
+                                    </button>
+                                  ) : (
+                                    <span className="text-slate-400 text-[10px] font-semibold italic">Awaiting Approval</span>
+                                  )}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 {/* Form uploader inline block */}
@@ -847,11 +912,11 @@ export default function StudentPortal({ user, onLogout }: StudentPortalProps) {
 
       {/* Official Verified Payment Receipt Modal */}
       {viewingReceipt && (
-        <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl border border-slate-200 max-w-lg w-full overflow-hidden flex flex-col shadow-2xl animate-fade-in text-slate-800">
+        <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 print:absolute print:inset-0 print:bg-white print:p-0 print:m-0 print:z-50">
+          <div className="bg-white rounded-3xl border border-slate-200 max-w-lg w-full overflow-hidden flex flex-col shadow-2xl animate-fade-in text-slate-800 print:border-none print:shadow-none print:max-w-full print:w-full print:rounded-none print:p-0 print:m-0">
             {/* Header banner */}
             <div className="bg-slate-900 text-white p-6 relative">
-              <div className="absolute top-0 right-0 p-4">
+              <div className="absolute top-0 right-0 p-4 print:hidden">
                 <button
                   type="button"
                   onClick={() => setViewingReceipt(null)}
@@ -953,7 +1018,7 @@ export default function StudentPortal({ user, onLogout }: StudentPortalProps) {
             </div>
 
             {/* Print trigger CTA */}
-            <div className="p-4 bg-slate-50 border-t border-slate-150 flex justify-end space-x-2">
+            <div className="p-4 bg-slate-50 border-t border-slate-150 flex justify-end space-x-2 print:hidden">
               <button
                 type="button"
                 onClick={() => setViewingReceipt(null)}
@@ -964,10 +1029,10 @@ export default function StudentPortal({ user, onLogout }: StudentPortalProps) {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="px-5 py-2 bg-emerald-850 hover:bg-emerald-900 text-white font-extrabold rounded-xl text-xs flex items-center space-x-1.5 shadow cursor-pointer transition animate-pulse"
+                className="px-5 py-2 bg-emerald-850 hover:bg-emerald-950 text-white font-extrabold rounded-xl text-xs flex items-center space-x-1.5 shadow cursor-pointer transition"
               >
                 <Download size={13} />
-                <span>Print Copy</span>
+                <span>Download / Print Receipt</span>
               </button>
             </div>
           </div>
