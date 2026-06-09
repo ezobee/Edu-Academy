@@ -8,16 +8,13 @@ dotenv.config();
 
 import express from 'express';
 import path from 'path';
-import { createServer as createViteServer } from 'vite';
 import { Db } from './server/db';
 
-async function startServer() {
-  const app = express();
-  const PORT = 3000;
+const app = express();
 
-  // Middlewares for standard POST request parsing
-  app.use(express.json());
-  app.use(express.urlencoded({ extended: true }));
+// Middlewares for standard POST request parsing
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
   // Debug local check / status endpoint
   app.get('/api/health', (req, res) => {
@@ -367,27 +364,35 @@ async function startServer() {
     }
   });
 
-  // Vite Integration or Static File Serving
-  if (process.env.NODE_ENV !== 'production') {
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
-    });
-    app.use(vite.middlewares);
-  } else {
-    const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath));
-    // SPA routing callback
-    app.get('*', (req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
-    });
-  }
+// Export the app for serverless platforms like Vercel
+export default app;
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Blinkz Management Full-Stack Container running on http://localhost:${PORT}`);
+// Only start the listening server if not running on Vercel serverless platform
+if (!process.env.VERCEL) {
+  const startServer = async () => {
+    if (process.env.NODE_ENV !== 'production') {
+      const { createServer: createViteServer } = await import('vite');
+      const vite = await createViteServer({
+        server: { middlewareMode: true },
+        appType: 'spa',
+      });
+      app.use(vite.middlewares);
+    } else {
+      const distPath = path.join(process.cwd(), 'dist');
+      app.use(express.static(distPath));
+      // SPA routing callback
+      app.get('*', (req, res) => {
+        res.sendFile(path.join(distPath, 'index.html'));
+      });
+    }
+
+    const PORT = 3000;
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`Blinkz Management Full-Stack Container running on http://localhost:${PORT}`);
+    });
+  };
+
+  startServer().catch((error) => {
+    console.error('Fatal failure launching school server:', error);
   });
 }
-
-startServer().catch((error) => {
-  console.error('Fatal failure launching school server:', error);
-});
