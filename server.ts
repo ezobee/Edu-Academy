@@ -16,8 +16,14 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Path awareness and request logger
+app.use((req, res, next) => {
+  console.log(`[Request-Logger] Received request: ${req.method} ${req.url} (originalUrl: ${req.originalUrl || 'N/A'})`);
+  next();
+});
+
   // Debug local check / status endpoint
-  app.get('/api/health', (req, res) => {
+  app.get(['/api/health', '/health'], (req, res) => {
     res.json({
       status: 'ok',
       supabase_connected: Db.isSupabaseEnabled(),
@@ -26,7 +32,7 @@ app.use(express.urlencoded({ extended: true }));
   });
 
   // Portal Unified Login API
-  app.post('/api/auth/login', async (req, res) => {
+  app.post(['/api/auth/login', '/auth/login'], async (req, res) => {
     const { username, password } = req.body;
     if (!username || !password) {
       return res.status(400).json({ error: 'Please enter both username and password' });
@@ -363,6 +369,16 @@ app.use(express.urlencoded({ extended: true }));
       return res.status(500).json({ error: 'Exception updating administrative credentials.' });
     }
   });
+
+// Global Express Error Handler
+app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  console.error('[Global Express Error Handler]:', err);
+  res.status(500).json({
+    error: 'Internal Express Server anomaly',
+    message: err?.message || String(err),
+    stack: process.env.NODE_ENV !== 'production' ? err?.stack : undefined
+  });
+});
 
 // Export the app for serverless platforms like Vercel
 export default app;
