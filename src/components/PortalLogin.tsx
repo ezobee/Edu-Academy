@@ -39,7 +39,14 @@ export default function PortalLogin({ onBackToLanding, onLoginSuccess, onEnterAd
         body: JSON.stringify({ username, password })
       });
 
-      const data = await response.json();
+      let data;
+      const responseText = await response.text();
+      try {
+        data = JSON.parse(responseText);
+      } catch (parseErr) {
+        throw new Error(`Server returned non-JSON response (Status: ${response.status}). This usually indicates a Vercel routing error or serverless function crash.`);
+      }
+
       if (!response.ok) {
         setErrorMsg(data.error || 'Identity verification failed. Please check your username and password.');
         setLoading(false);
@@ -53,7 +60,7 @@ export default function PortalLogin({ onBackToLanding, onLoginSuccess, onEnterAd
       }
     } catch (err: any) {
       console.error(err);
-      setErrorMsg('Network anomaly. Confirm server execution and try again.');
+      setErrorMsg(err.message || 'Network anomaly. Confirm server execution and try again.');
     } finally {
       setLoading(false);
     }

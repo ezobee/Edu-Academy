@@ -105,14 +105,21 @@ export default function AdmissionPage({ onBack }: AdmissionPageProps) {
         })
       });
 
-      const data = await response.json();
+      let data;
+      const responseText = await response.text();
+      try {
+        data = JSON.parse(responseText);
+      } catch (parseErr) {
+        throw new Error(`Server returned non-JSON response (Status: ${response.status}). This usually indicates a Vercel routing error or serverless function crash.`);
+      }
+
       if (!response.ok) {
         setErrorMsg(data.error || 'Failed to lodge online registration application.');
       } else {
         setSubmittedApp(data.admission);
       }
-    } catch (err) {
-      setErrorMsg('Network anomaly occurred. Please confirm server connectivity and retry.');
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Network anomaly occurred. Please confirm server connectivity and retry.');
     } finally {
       setLoading(false);
     }
